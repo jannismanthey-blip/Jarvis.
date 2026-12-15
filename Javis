@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="theme-color" content="#030912">
+
+<title>J.A.R.V.I.S.</title>
+
+<style>
+
+* {box-sizing:border-box}
+
+body {
+
+  margin:0;
+
+  padding:24px;
+
+  min-height:100vh;
+
+  background:radial-gradient(ellipse at top,#123451,#030912 70%);
+
+  color:#8cddff;
+
+  font-family:Arial,sans-serif;
+
+  text-align:center;
+
+}
+
+h1 {letter-spacing:7px}
+
+small {letter-spacing:3px;color:#6494ad}
+
+.orb {
+
+  position:relative;
+
+  width:170px;
+
+  height:170px;
+
+  margin:65px auto;
+
+  border-radius:50%;
+
+  background:radial-gradient(circle,#efffff,#28baff 15%,#07568b 45%,#04172e 75%);
+
+  box-shadow:0 0 55px #008cff;
+
+  animation:pulse 3s infinite;
+
+}
+
+.orb:before,.orb:after {
+
+  content:"";
+
+  position:absolute;
+
+  border-radius:50%;
+
+  animation:rotate 12s linear infinite;
+
+}
+
+.orb:before {
+
+  inset:-15px;
+
+  border:2px dashed #40cfff;
+
+}
+
+.orb:after {
+
+  inset:-30px;
+
+  border:1px solid #2379ad;
+
+  border-left-color:transparent;
+
+}
+
+.orb.active {animation:pulse .4s infinite}
+
+@keyframes rotate {
+
+  to {transform:rotate(360deg)}
+
+}
+
+@keyframes pulse {
+
+  50% {box-shadow:0 0 95px #009dff,inset 0 0 40px #a1efff}
+
+}
+
+button,input {
+
+  background:#0b1b2c;
+
+  border:1px solid #235b7a;
+
+  color:#8cddff;
+
+  padding:14px;
+
+  border-radius:12px;
+
+  font-size:16px;
+
+}
+
+button {cursor:pointer}
+
+button:active {background:#16486b}
+
+.grid {
+
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:10px;
+
+  max-width:650px;
+
+  margin:25px auto;
+
+}
+
+.command {
+
+  display:flex;
+
+  gap:8px;
+
+  max-width:650px;
+
+  margin:20px auto;
+
+}
+
+input {width:100%;min-width:0}
+
+#answer {
+
+  color:#e1f6ff;
+
+  min-height:60px;
+
+  line-height:1.5;
+
+}
+
+#status {font-size:12px;letter-spacing:2px}
+
+#projects {max-width:650px;margin:auto}
+
+footer {font-size:11px;color:#64899f;margin-top:30px}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S.</h1>
+
+<small>PERSONAL WORKSTATION</small>
+
+<div class="orb" id="orb"></div>
+
+<div id="status">SYSTEM ONLINE - DEMOMODUS</div>
+
+<p id="answer">
+
+Willkommen, Sir. Wie kann ich Ihnen helfen?
+
+</p>
+
+<button onclick="listen()">◉ Mit Jarvis sprechen</button>
+
+<div class="command">
+
+  <input id="command" placeholder="Befehl eingeben">
+
+  <button onclick="send()">Senden</button>
+
+</div>
+
+<div class="grid">
+
+  <button onclick="execute('Blender')">◇ Blender</button>
+
+  <button onclick="execute('OpenIV')">▤ OpenIV</button>
+
+  <button onclick="execute('FiveM')">◈ FiveM</button>
+
+  <button onclick="execute('Windows')">▣ Windows-PC</button>
+
+  <button onclick="addProject()">+ Neues Projekt</button>
+
+  <button onclick="showProjects()">▦ Meine Projekte</button>
+
+  <button onclick="execute('Uhrzeit')">◷ Uhrzeit</button>
+
+  <button onclick="execute('Status')">⚙ Systemstatus</button>
+
+</div>
+
+<div id="projects"></div>
+
+<footer>
+
+J.A.R.V.I.S. V0.1
+
+<br><br>
+
+BLENDER · OPENIV · FIVEM
+
+<br><br>
+
+WINDOWS CONNECTION: OFFLINE
+
+</footer>
+
+<script>
+
+const orb = document.getElementById("orb");
+
+const statusBox = document.getElementById("status");
+
+const answer = document.getElementById("answer");
+
+function speak(message) {
+
+  answer.textContent = message;
+
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+
+  speech.lang = "de-DE";
+
+  speech.rate = 0.92;
+
+  speech.pitch = 0.8;
+
+  const voices = speechSynthesis.getVoices();
+
+  const german = voices.filter(v => v.lang.startsWith("de"));
+
+  const voice = german.find(v =>
+
+    /Markus|Martin|Hans|Stefan/i.test(v.name)
+
+  ) || german[0];
+
+  if (voice) speech.voice = voice;
+
+  speech.onstart = () => {
+
+    orb.classList.add("active");
+
+    statusBox.textContent = "JARVIS SPRICHT";
+
+  };
+
+  speech.onend = speech.onerror = () => {
+
+    orb.classList.remove("active");
+
+    statusBox.textContent = "SYSTEM BEREIT";
+
+  };
+
+  speechSynthesis.speak(speech);
+
+}
+
+function execute(command) {
+
+  const text = command.toLowerCase().trim();
+
+  if (!text) return;
+
+  if (text.includes("uhrzeit") || text.includes("spät")) {
+
+    speak("Sir, es ist " +
+
+      new Date().toLocaleTimeString("de-DE", {
+
+        hour:"2-digit",minute:"2-digit"
+
+      }) + " Uhr.");
+
+  } else if (text.includes("datum")) {
+
+    speak("Heute ist der " +
+
+      new Date().toLocaleDateString("de-DE"));
+
+  } else if (text.includes("neues projekt")) {
+
+    addProject();
+
+  } else if (text.includes("projekt")) {
+
+    showProjects();
+
+    speak("Ihre Projektübersicht wurde geöffnet.");
+
+  } else if (text.includes("blender")) {
+
+    speak("Blender-Modul vorbereitet. Ihr Computer ist noch nicht verbunden.");
+
+  } else if (text.includes("openiv") || text.includes("textur")) {
+
+    speak("Textur-Modul vorbereitet. OpenIV ist noch nicht verbunden.");
+
+  } else if (text.includes("fivem") || text.includes("gta")) {
+
+    speak("FiveM-Modul ausgewählt. Die Integration ist in Vorbereitung.");
+
+  } else if (text.includes("windows") || text.includes("computer")) {
+
+    speak("Sir, Ihr Computer ist derzeit nicht verbunden.");
+
+  } else if (text.includes("status")) {
+
+    speak("System bereit. Demomodus aktiv. KI und Windows-Verbindung offline.");
+
+  } else if (text.includes("hallo") || text.includes("jarvis")) {
+
+    speak("Zu Ihren Diensten, Sir.");
+
+  } else {
+
+    speak("Dieser Befehl ist noch nicht verfügbar.");
+
+  }
+
+}
+
+function send() {
+
+  const input = document.getElementById("command");
+
+  execute(input.value);
+
+  input.value = "";
+
+}
+
+document.getElementById("command")
+
+.addEventListener("keydown", e => {
+
+  if (e.key === "Enter") send();
+
+});
+
+function listen() {
+
+  const Recognition = window.SpeechRecognition ||
+
+                      window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+
+    speak("Bitte verwenden Sie die Diktierfunktion Ihrer Tastatur.");
+
+    document.getElementById("command").focus();
+
+    return;
+
+  }
+
+  speechSynthesis.cancel();
+
+  const recognition = new Recognition();
+
+  recognition.lang = "de-DE";
+
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+
+    statusBox.textContent = "ICH HÖRE ZU";
+
+    orb.classList.add("active");
+
+  };
+
+  recognition.onresult = event => {
+
+    execute(event.results[0][0].transcript);
+
+  };
+
+  recognition.onerror = () => {
+
+    speak("Spracherkennung nicht verfügbar. Bitte verwenden Sie die Texteingabe.");
+
+  };
+
+  recognition.onend = () => {
+
+    if (!speechSynthesis.speaking) {
+
+      orb.classList.remove("active");
+
+      statusBox.textContent = "SYSTEM BEREIT";
+
+    }
+
+  };
+
+  try {
+
+    recognition.start();
+
+  } catch {
+
+    speak("Das Mikrofon konnte nicht gestartet werden.");
+
+  }
+
+}
+
+function getProjects() {
+
+  try {
+
+    return JSON.parse(localStorage.getItem("jarvisProjects") || "[]");
+
+  } catch {
+
+    return [];
+
+  }
+
+}
+
+function addProject() {
+
+  const name = prompt("Name des neuen 3D-Projekts:");
+
+  if (!name || !name.trim()) return;
+
+  const projects = getProjects();
+
+  projects.push({
+
+    name:name.trim(),
+
+    date:new Date().toLocaleDateString("de-DE")
+
+  });
+
+  try {
+
+    localStorage.setItem("jarvisProjects",JSON.stringify(projects));
+
+    showProjects();
+
+    speak("Das Projekt " + name + " wurde gespeichert.");
+
+  } catch {
+
+    speak("Das Projekt konnte nicht gespeichert werden.");
+
+  }
+
+}
+
+function showProjects() {
+
+  const container = document.getElementById("projects");
+
+  container.replaceChildren();
+
+  const heading = document.createElement("h2");
+
+  heading.textContent = "Meine 3D-Projekte";
+
+  container.appendChild(heading);
+
+  const projects = getProjects();
+
+  if (!projects.length) {
+
+    const empty = document.createElement("p");
